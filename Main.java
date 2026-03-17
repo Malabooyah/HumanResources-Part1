@@ -56,8 +56,9 @@ public class Main {
 		double weight = fileReader.nextDouble();
 		*/
 		
-		Person testPerson = new Person("Test", 170, 70);
-		PersonSet people = new PersonSet();
+		//Two sets: one ordered, one converted
+		PersonOrderedSet orderedPeople = new PersonOrderedSet();
+		PersonImperialSet imperialPeople = new PersonImperialSet();
 		
 		
 		try {
@@ -69,28 +70,49 @@ public class Main {
 			if (fileReader.hasNextLine()) {
 				fileReader.nextLine();
 			}
-			
+			//reads file data
 			while (fileReader.hasNext()) {
                 String name = fileReader.next();
                 double height = fileReader.nextDouble();
                 double weight = fileReader.nextDouble();
+				
+				//Create seperate objects to avoid mutation issues
+				Person orderedPerson = new Person(name, height, weight);
+				Person imperialPerson = new Person(name, height, weight);
 
-                Person p = new Person(name, height, weight);
-				people.add(p);
+                Person p = new Person(orderedPerson);
+				imperialPeople.add(imperialPerson);
             }
 
             fileReader.close();	
 			
-			//Write to New File
-			FileWriter writer = new FileWriter("output.txt");
-			writer.write("Name\tHeight(cm)\tWeight(kg)\n");
-            writer.write(people.toString());
-			writer.close();
-			System.out.println("Data written to file");
+			//Writes to New Files
+			String orderedHeader = "Name\t\tHeight (cm)\tWeight(kg)";
+			String imperialHeader = "Name\t\tHeight (in)\tWeight (lb)";
+			
+			String orderedOutput = orderedPeople.getFormattedData(orderedHeader);
+			String imperialOutput = imperialPeople.getFormattedData(imperialHeader);
+			
+			System.out.println("Ordered Data");
+			System.out.println(orderedOutput);
+			
+			System.out.println("Imperial Data");
+			System.out.println(imperialOutput);
+			
+			//Writes Ordered file
+			FileWriter orderedWriter = new FileWriter("hr_ordered_set_output.txt");
+			orderedWriter.write(orderedOutput);
+			orderedWriter.close();
+			
+			//Writes Imperial file
+			FileWriter imperialWriter = new FileWriter("hr_ordered_set_output.txt");
+			orderedWriter.write(imperialOutput);
+			imperialWriter.close();
+			
 		}
 		
 		catch(IOException e) {
-			e.printStackTrace();
+			System.out.println("Error reading or writing file: " + e.getMessage());
 		}
 	}
 }
